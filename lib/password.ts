@@ -19,3 +19,13 @@ export async function verifyPassword(password: string, stored: string) {
   if (derived.length !== expected.length) return false;
   return timingSafeEqual(derived, expected);
 }
+
+export function safeEqualString(left: string, right: string) {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  if (a.length !== b.length) {
+    timingSafeEqual(a, a);
+    return false;
+  }
+  return timingSafeEqual(a, b);
+}

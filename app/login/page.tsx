@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/login-form";
 import { SESSION_COOKIE, isAuthConfigured, verifySessionToken } from "@/lib/auth";
-import { listUsers } from "@/lib/user-store";
 
 async function LoginGate() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -11,13 +10,7 @@ async function LoginGate() {
     redirect("/");
   }
 
-  const configured = isAuthConfigured();
-  const needsSetup = configured ? (await listUsers()).length === 0 : false;
-  if (needsSetup) {
-    redirect("/setup");
-  }
-
-  return <LoginForm configured={configured} needsSetup={needsSetup} />;
+  return <LoginForm configured={isAuthConfigured()} />;
 }
 
 export default function LoginPage() {

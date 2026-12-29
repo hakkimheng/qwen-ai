@@ -1,6 +1,7 @@
 import { getRequestSession } from "@/lib/auth";
+import { isEnvAdminUsername } from "@/lib/env-admin";
 import { hashPassword } from "@/lib/password";
-import { findUserById, listUsers, saveUsers } from "@/lib/user-store";
+import { findUserById, listManagedUsers, listUsers, saveUsers } from "@/lib/user-store";
 import {
   normalizeUsername,
   toPublicUser,
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
   const auth = await requireAdmin(request);
   if ("error" in auth) return auth.error;
 
-  const users = await listUsers();
+  const users = await listManagedUsers();
   return Response.json({ users: users.map(toPublicUser) });
 }
 
@@ -58,6 +59,9 @@ export async function POST(request: Request) {
   if (usernameError) return Response.json({ error: usernameError }, { status: 400 });
   const passwordError = validatePassword(password);
   if (passwordError) return Response.json({ error: passwordError }, { status: 400 });
+  if (isEnvAdminUsername(username)) {
+    return Response.json({ error: "That username is reserved for the env admin." }, { status: 409 });
+  }
 
   const users = await listUsers();
   if (users.some((user) => user.username === username)) {

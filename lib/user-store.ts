@@ -1,6 +1,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { get, put } from "@vercel/blob";
+import {
+  ENV_ADMIN_ID,
+  getEnvAdminCredentials,
+  isEnvAdminUsername,
+} from "@/lib/env-admin";
 import type { UserRecord } from "@/lib/user-types";
 
 const FILE_PATH = path.join(process.cwd(), "data", "users.json");
@@ -63,12 +68,48 @@ export async function saveUsers(users: UserRecord[]) {
   await writeFileUsers(users);
 }
 
+export async function getEnvAdminUser(): Promise<UserRecord | null> {
+  const credentials = getEnvAdminCredentials();
+  if (!credentials) return null;
+
+  const users = await listUsers();
+  const existing = users.find((user) => user.username === credentials.username);
+
+  return {
+    id: existing?.id ?? ENV_ADMIN_ID,
+    username: credentials.username,
+    passwordHash: "",
+    role: "admin",
+    createdAt: existing?.createdAt ?? 0,
+  };
+}
+
 export async function findUserByUsername(username: string) {
+  if (isEnvAdminUsername(username)) {
+    return getEnvAdminUser();
+  }
+
   const users = await listUsers();
   return users.find((user) => user.username === username) ?? null;
 }
 
 export async function findUserById(id: string) {
+  const envAdmin = await getEnvAdminUser();
+  if (envAdmin?.id === id) return envAdmin;
+
   const users = await listUsers();
-  return users.find((user) => user.id === id) ?? null;
+  const user = users.find((entry) => entry.id === id) ?? null;
+  if (user && envAdmin && user.username === envAdmin.username) {
+    return null;
+  }
+  return user;
+}
+
+export async function listManagedUsers() {
+  const envAdmin = await getEnvAdminUser();
+  const users = await listUsers();
+  const others = envAdmin
+    ? users.filter((user) => user.username !== envAdmin.username)
+    : users;
+  return envAdmin ? [envAdmin, ...others] : others;
 }

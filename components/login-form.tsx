@@ -1,17 +1,10 @@
 "use client";
 
 import { LockKeyhole } from "lucide-react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 
-export function LoginForm({
-  configured,
-  needsSetup,
-}: {
-  configured: boolean;
-  needsSetup: boolean;
-}) {
+export function LoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [username, setUsername] = useState("");
@@ -64,20 +57,9 @@ export function LoginForm({
 
         {!configured ? (
           <p className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
-            Set `AUTH_SECRET` in the environment before signing in.
+            Set `AUTH_SECRET`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` in the environment before
+            signing in.
           </p>
-        ) : needsSetup ? (
-          <div className="space-y-4">
-            <p className="text-sm text-zinc-400">
-              No users exist yet. Create the first admin account to get started.
-            </p>
-            <Link
-              href="/setup"
-              className="flex w-full items-center justify-center rounded-xl bg-teal-400 px-3 py-2.5 text-sm font-medium text-zinc-950 transition hover:bg-teal-300"
-            >
-              Create admin account
-            </Link>
-          </div>
         ) : (
           <form onSubmit={onSubmit} className="space-y-4">
             <div>

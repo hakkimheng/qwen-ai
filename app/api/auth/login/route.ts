@@ -3,8 +3,9 @@ import {
   isAuthConfigured,
   serializeSessionCookie,
 } from "@/lib/auth";
-import { verifyPassword } from "@/lib/password";
-import { findUserByUsername, listUsers } from "@/lib/user-store";
+import { getEnvAdminCredentials } from "@/lib/env-admin";
+import { safeEqualString, verifyPassword } from "@/lib/password";
+import { findUserByUsername, getEnvAdminUser } from "@/lib/user-store";
 import { normalizeUsername, toPublicUser } from "@/lib/user-types";
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -37,16 +38,11 @@ function recordFailedAttempt(key: string) {
 export async function POST(request: Request) {
   if (!isAuthConfigured()) {
     return Response.json(
-      { error: "Authentication is not configured. Set AUTH_SECRET." },
+      {
+        error:
+          "Authentication is not configured. Set AUTH_SECRET, ADMIN_USERNAME, and ADMIN_PASSWORD.",
+      },
       { status: 500 },
-    );
-  }
-
-  const users = await listUsers();
-  if (users.length === 0) {
-    return Response.json(
-      { error: "No users exist yet. Create the first admin account." },
-      { status: 409 },
     );
   }
 
@@ -74,8 +70,18 @@ export async function POST(request: Request) {
       ? body.password
       : "";
 
-  const user = username ? await findUserByUsername(username) : null;
-  const valid = user ? await verifyPassword(password, user.passwordHash) : false;
+  const envAdmin = getEnvAdminCredentials();
+  const isEnvAdminLogin = Boolean(envAdmin && username === envAdmin.username);
+  const user = isEnvAdminLogin
+    ? await getEnvAdminUser()
+    : username
+      ? await findUserByUsername(username)
+      : null;
+  const valid = isEnvAdminLogin
+    ? Boolean(envAdmin && safeEqualString(password, envAdmin.password))
+    : user
+      ? await verifyPassword(password, user.passwordHash)
+      : false;
 
   if (!user || !valid) {
     recordFailedAttempt(key);

@@ -8,9 +8,7 @@ import {
 
 const PUBLIC_PATHS = new Set([
   "/login",
-  "/setup",
   "/api/auth/login",
-  "/api/auth/setup",
   "/api/auth/status",
 ]);
 
@@ -24,8 +22,12 @@ export async function proxy(request: NextRequest) {
     isAuthConfigured() &&
     (await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value));
 
+  if (pathname === "/setup" || pathname === "/api/auth/setup") {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
   if (isPublicPath(pathname)) {
-    if ((pathname === "/login" || pathname === "/setup") && authenticated) {
+    if (pathname === "/login" && authenticated) {
       return NextResponse.redirect(new URL("/", request.url));
     }
     return NextResponse.next();

@@ -1,3 +1,4 @@
+import { isEnvAdminConfigured } from "@/lib/env-admin";
 import type { UserRole } from "@/lib/user-types";
 
 export const SESSION_COOKIE = "qwen_session";
@@ -13,7 +14,7 @@ function getAuthSecret() {
 }
 
 export function isAuthConfigured() {
-  return Boolean(getAuthSecret());
+  return Boolean(getAuthSecret()) && isEnvAdminConfigured();
 }
 
 function toBase64Url(bytes: ArrayBuffer) {

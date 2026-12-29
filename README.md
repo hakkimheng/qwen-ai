@@ -17,6 +17,8 @@ QWEN_BASE_URL=https://qwen.kimheng.tech
 QWEN_API_KEY=your_bearer_token_here
 QWEN_MODEL=qwen2.5-coder:3b
 AUTH_SECRET=generate_a_long_random_string
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=change_this_admin_password
 ```
 
 Generate `AUTH_SECRET` with:
@@ -32,12 +34,12 @@ npm install
 npm run dev
 ```
 
-4. Open the app and create the first admin account at `/setup`.
-5. Sign in, then use **Users** in the sidebar to create more accounts.
+4. Sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
+5. Use **Users** in the sidebar to create more accounts.
 
 The browser talks only to `/api/chat` and `/api/health`. The Qwen API key stays on the server. Each user has a separate login and chat history.
 
-Locally, users are stored in `data/users.json`. On Vercel, connect a Blob store so accounts persist.
+Locally, extra users are stored in `data/users.json`. On Vercel, connect a Blob store so those accounts persist. The admin account always comes from the environment.
 
 ## Deploy to Vercel
 
@@ -48,7 +50,9 @@ Locally, users are stored in `data/users.json`. On Vercel, connect a Blob store 
    - `QWEN_API_KEY`
    - `QWEN_MODEL`
    - `AUTH_SECRET`
+   - `ADMIN_USERNAME`
+   - `ADMIN_PASSWORD`
    - `BLOB_READ_WRITE_TOKEN` if it is not added automatically
-4. Deploy, then open `/setup` to create the first admin.
+4. Deploy, then sign in with the admin username and password from the environment.
 
 Do not commit `.env.local` or `data/users.json`.

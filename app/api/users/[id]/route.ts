@@ -1,5 +1,5 @@
 import { getRequestSession } from "@/lib/auth";
-import { findUserById, listUsers, saveUsers } from "@/lib/user-store";
+import { findUserById, getEnvAdminUser, listUsers, saveUsers } from "@/lib/user-store";
 
 export async function DELETE(
   request: Request,
@@ -20,16 +20,24 @@ export async function DELETE(
     return Response.json({ error: "You cannot delete your own account." }, { status: 400 });
   }
 
+  const envAdmin = await getEnvAdminUser();
+  if (envAdmin && id === envAdmin.id) {
+    return Response.json({ error: "The env admin account cannot be deleted." }, { status: 400 });
+  }
+
   const users = await listUsers();
   const target = users.find((user) => user.id === id);
   if (!target) {
     return Response.json({ error: "User not found." }, { status: 404 });
   }
+  if (envAdmin && target.username === envAdmin.username) {
+    return Response.json({ error: "The env admin account cannot be deleted." }, { status: 400 });
+  }
 
   const remainingAdmins = users.filter(
     (user) => user.role === "admin" && user.id !== id,
   );
-  if (target.role === "admin" && remainingAdmins.length === 0) {
+  if (target.role === "admin" && remainingAdmins.length === 0 && !envAdmin) {
     return Response.json({ error: "At least one admin must remain." }, { status: 400 });
   }
 
