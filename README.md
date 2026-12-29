@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Qwen Coder UI
 
-## Getting Started
+Lightweight Next.js chat interface for a self-hosted Qwen coding model behind Cloudflare Tunnel and Nginx Bearer Auth.
 
-First, run the development server:
+## Setup
+
+1. Copy the example env file and fill in the secrets:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Set:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+QWEN_BASE_URL=https://qwen.kimheng.tech
+QWEN_API_KEY=your_bearer_token_here
+QWEN_MODEL=qwen2.5-coder:3b
+AUTH_SECRET=generate_a_long_random_string
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Generate `AUTH_SECRET` with:
 
-## Learn More
+```bash
+openssl rand -base64 32
+```
 
-To learn more about Next.js, take a look at the following resources:
+3. Install and run:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Open the app and create the first admin account at `/setup`.
+5. Sign in, then use **Users** in the sidebar to create more accounts.
 
-## Deploy on Vercel
+The browser talks only to `/api/chat` and `/api/health`. The Qwen API key stays on the server. Each user has a separate login and chat history.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Locally, users are stored in `data/users.json`. On Vercel, connect a Blob store so accounts persist.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy to Vercel
+
+1. Import this project in Vercel.
+2. Create a Blob store and connect it to the project.
+3. Add these environment variables for Production and Preview:
+   - `QWEN_BASE_URL`
+   - `QWEN_API_KEY`
+   - `QWEN_MODEL`
+   - `AUTH_SECRET`
+   - `BLOB_READ_WRITE_TOKEN` if it is not added automatically
+4. Deploy, then open `/setup` to create the first admin.
+
+Do not commit `.env.local` or `data/users.json`.
